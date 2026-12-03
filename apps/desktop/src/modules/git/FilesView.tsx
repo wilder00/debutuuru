@@ -353,7 +353,8 @@ export function FilePane({ path, content, readBytes, revLabel, previewRoot, book
   const { t } = useTranslation();
   const lang = langOf(path);
   const markdown = lang === "markdown";
-  const preview = markdown || lang === "html";
+  const svg = /\.svg$/i.test(path);
+  const preview = markdown || lang === "html" || svg;
   const [rendered, setRendered] = useState(true);
   const c = content && "path" in content && content.path === path ? content : null;
   const err = content && "error" in content ? content.error : null;
@@ -377,7 +378,7 @@ export function FilePane({ path, content, readBytes, revLabel, previewRoot, book
           <div
             className="segmented"
             role="radiogroup"
-            aria-label={t(markdown ? "git.filesView.markdownMode" : preview ? "git.filesView.htmlMode" : "git.filesView.jsonMode")}
+            aria-label={t(markdown ? "git.filesView.markdownMode" : svg ? "git.filesView.svgMode" : preview ? "git.filesView.htmlMode" : "git.filesView.jsonMode")}
           >
             <button role="radio" aria-checked={rendered} className={rendered ? "on" : ""} onClick={() => setRendered(true)}>
               {t(preview ? "git.filesView.rendered" : "git.filesView.formatted")}
@@ -411,12 +412,16 @@ export function FilePane({ path, content, readBytes, revLabel, previewRoot, book
         <div className="empty">
           <Trans i18nKey="git.filesView.symlink" values={{ target: c.link_target }} components={{ code: <code className="mono" /> }} />
         </div>
+      ) : c.binary && imageMime(path) ? (
+        <ImageView path={path} mime={imageMime(path)!} content={c} readBytes={readBytes} />
       ) : c.binary ? (
         <div className="empty">{t("git.filesView.binary", { size: formatBytes(c.size) })}</div>
       ) : (
         <>
           {c.truncated && <div className="banner warn">{t("git.filesView.truncated", { shown: formatBytes(c.text?.length ?? 0), size: formatBytes(c.size) })}</div>}
-          {preview && rendered ? (
+          {svg && rendered ? (
+            <SvgView path={path} text={c.text ?? ""} />
+          ) : preview && rendered ? (
             <Suspense fallback={<div className="empty">{t("common.loading")}</div>}>
               {markdown ? (
                 <MarkdownView readBytes={readBytes} path={path} text={c.text ?? ""} onFollow={onFollow} />
@@ -437,6 +442,81 @@ export function FilePane({ path, content, readBytes, revLabel, previewRoot, book
           )}
         </>
       )}
+    </div>
+  );
+}
+
+/** An SVG drawn as an image, fit to the pane on a checkerboard (transparent
+ *  parts show as such). As <img>, its scripts never run and it loads nothing
+ *  external, so any SVG from the repo is safe to show. */
+function SvgView({ path, text }: { path: string; text: string }) {
+  const { t } = useTranslation();
+  const src = useMemo(() => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(text), [text]);
+  /** The src that failed to draw (so a new text starts clean). */
+  const [failed, setFailed] = useState<string | null>(null);
+  if (failed === src) return <div className="empty">{t("git.filesView.svgFailed")}</div>;
+  return (
+    <div className="svg-view">
+      <img src={src} alt={path} onError={() => setFailed(src)} />
+    </div>
+  );
+}
+
+const IMAGE_MIME: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  avif: "image/avif",
+  bmp: "image/bmp",
+  ico: "image/x-icon",
+};
+const imageMime = (path: string): string | undefined => IMAGE_MIME[path.slice(path.lastIndexOf(".") + 1).toLowerCase()];
+
+/** A raster image (PNG, JPEG, GIF, WebP…), read through the agent (up to its
+ *  10 MiB). Shown at its size, or shrunk to fit (never enlarged); click to
+ *  see it at 100%. */
+function ImageView({ path, mime, content, readBytes }: { path: string; mime: string; content: FileContent; readBytes: (path: string) => Promise<FileBytes> }) {
+  const { t } = useTranslation();
+  const [src, setSrc] = useState<{ path: string; url: string } | { path: string; error: string } | null>(null);
+  const [size, setSize] = useState<[number, number] | null>(null);
+  const [actual, setActual] = useState(false);
+
+  // `content` is new whenever the file was read again (it changed).
+  useEffect(() => {
+    let stale = false;
+    setSize(null);
+    readBytes(path).then(
+      (b) => !stale && setSrc({ path, url: `data:${mime};base64,${b.base64}` }),
+      (e) => !stale && setSrc({ path, error: e instanceof Error ? e.message : String(e) }),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [path, mime, readBytes, content]);
+  useEffect(() => setActual(false), [path]);
+
+  if (!src || src.path !== path) return <div className="empty">{t("common.loading")}</div>;
+  if ("error" in src) {
+    return (
+      <div className="empty">
+        {t("git.filesView.binary", { size: formatBytes(content.size) })} {src.error}
+      </div>
+    );
+  }
+  return (
+    <div className="image-view">
+      <div className={"image-stage" + (actual ? " actual" : "")}>
+        <img
+          src={src.url}
+          alt={path}
+          onLoad={(e) => setSize([e.currentTarget.naturalWidth, e.currentTarget.naturalHeight])}
+          onClick={() => setActual((a) => !a)}
+          title={t(actual ? "git.filesView.image.fit" : "git.filesView.image.actual")}
+        />
+      </div>
+      {size && <div className="image-info hint">{t("git.filesView.image.size", { w: size[0], h: size[1] })}</div>}
     </div>
   );
 }

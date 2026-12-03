@@ -62,6 +62,10 @@ runner, GitHub/GitLab integration, containers and more.
 - **JSON**: minified or messy JSON shows formatted, with foldable blocks,
   and a switch to the source. Only whitespace changes: big numbers keep every
   digit, and JSONC comments and trailing commas stay.
+- **SVG and images**: SVGs show drawn, with a switch to the source (as an
+  image, so their scripts never run and they load nothing from the
+  internet). PNG, JPEG, GIF, WebP, AVIF, BMP and ICO files show too, shrunk
+  to fit or at 100% with a click, with their size in pixels.
 - **Diffs**: click a commit to see the files it changed and their diffs; the
   same viewer shows staged and unstaged changes. Unified, side by side or the
   whole file, with changed words highlighted, syntax colors, ignore

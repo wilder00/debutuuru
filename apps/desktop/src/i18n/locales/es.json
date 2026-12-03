@@ -314,6 +314,13 @@
       "back": "Atrás (Alt+←)",
       "markdownMode": "Vista de Markdown",
       "htmlMode": "Vista de HTML",
+      "svgMode": "Vista de SVG",
+      "svgFailed": "Este SVG no se puede dibujar: no es válido o está incompleto. Cambia a Código para leerlo.",
+      "image": {
+        "actual": "Haz clic para verla a tamaño real",
+        "fit": "Haz clic para ajustarla al panel",
+        "size": "{{w}} × {{h}} px"
+      },
       "jsonMode": "Vista de JSON",
       "formatted": "Formateado",
       "htmlLimits": "Esta vista previa no ejecuta scripts ni carga nada de internet, así que puede faltar parte de la página",

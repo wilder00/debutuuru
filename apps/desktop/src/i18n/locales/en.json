@@ -310,6 +310,13 @@
       "back": "Back (Alt+←)",
       "markdownMode": "Markdown view",
       "htmlMode": "HTML view",
+      "svgMode": "SVG view",
+      "svgFailed": "This SVG can't be drawn: it's invalid or incomplete. Switch to Source to read it.",
+      "image": {
+        "actual": "Click to see it at its real size",
+        "fit": "Click to fit it to the pane",
+        "size": "{{w}} × {{h}} px"
+      },
       "jsonMode": "JSON view",
       "formatted": "Formatted",
       "htmlLimits": "This preview runs no scripts and loads nothing from the internet, so parts of the page may be missing",

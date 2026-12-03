@@ -306,6 +306,13 @@
       "back": "戻る (Alt+←)",
       "markdownMode": "Markdown の表示",
       "htmlMode": "HTML の表示",
+      "svgMode": "SVG の表示",
+      "svgFailed": "この SVG は描画できません。無効か不完全です。ソースに切り替えて確認してください。",
+      "image": {
+        "actual": "クリックすると実寸で表示します",
+        "fit": "クリックするとパネルに合わせて表示します",
+        "size": "{{w}} × {{h}} px"
+      },
       "jsonMode": "JSON の表示",
       "formatted": "整形済み",
       "htmlLimits": "このプレビューではスクリプトを実行せず、インターネットからも読み込まないため、ページの一部が表示されないことがあります",
