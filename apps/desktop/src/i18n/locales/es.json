@@ -180,6 +180,13 @@
       "color": "Sus propios colores",
       "theme": "Color del tema",
       "hint": "Iconos de Material Icon Theme (MIT), como en VS Code. “Color del tema” mantiene sus formas con el color del tema."
+    },
+    "preview": {
+      "title": "Vista previa de HTML",
+      "hint": "Carpetas y repositorios cuyas páginas HTML ejecutan sus scripts sin preguntar. Se ejecutan aislados de la app en cualquier caso.",
+      "empty": "Aún no confías en ninguna carpeta. Usa «Siempre en esta carpeta» en una página con scripts.",
+      "network": "Internet",
+      "remove": "Dejar de confiar"
     }
   },
   "git": {
@@ -331,6 +338,19 @@
         "title_many": "{{count}} definiciones de <code>{{name}}</code>",
         "title_other": "{{count}} definiciones de <code>{{name}}</code>",
         "close": "Cerrar"
+      },
+      "script": {
+        "notice": "Esta página tiene scripts y no se están ejecutando. Si los ejecutas, quedan aislados de Debutuuru: no pueden usar la app y solo pueden leer los archivos de esta carpeta, salvo los ocultos y los que git ignora. Las peticiones a internet se bloquean salvo que las permitas, pero un script aún podría enviar lo que lee por WebRTC (la tecnología de las videollamadas), que la vista previa no puede bloquear. Ejecuta solo páginas en las que confíes.",
+        "run": "Ejecutar scripts",
+        "trust": "Siempre en esta carpeta",
+        "trustHint": "Ejecutar los scripts de las páginas de esta carpeta sin preguntar (Ajustes › Vista previa de HTML)",
+        "running": "Los scripts se están ejecutando, aislados de Debutuuru.",
+        "runningTrusted": "Los scripts se están ejecutando: confías en esta carpeta (Ajustes › Vista previa de HTML).",
+        "networkOn": "Internet permitido",
+        "networkOff": "Sin internet",
+        "networkHint": "Deja que la página cargue archivos y haga peticiones a sitios de internet",
+        "stop": "Detener",
+        "untrust": "Dejar de confiar en esta carpeta"
       }
     },
     "remote": {

@@ -31,3 +31,7 @@ tauri-plugin-process = "2.4"
 tauri-plugin-opener = "2.7"
 # Native "Open folder / file" dialogs.
 tauri-plugin-dialog = "2.8"
+# HTML preview: files from the agent arrive as base64.
+base64 = "0.23"
+# HTML preview: the tokens that give a page access to its repo.
+getrandom = "0.3"

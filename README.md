@@ -52,8 +52,13 @@ runner, GitHub/GitLab integration, containers and more.
   alerts, math, Mermaid diagrams), with a switch to the source.
 - **HTML**: pages render inside the app, with their own stylesheets, images
   and fonts and working links, so a quick look needs no browser. Scripts
-  don't run and nothing loads from the internet; switch to the source to
-  read the code.
+  don't run and nothing loads from the internet until you allow it: a page
+  with scripts offers to run them once or always for that folder (Settings ›
+  HTML preview), and internet is a second switch. Running pages stay isolated
+  from the app: their own origin with no access to Debutuuru, only their
+  folder's files (not hidden or git-ignored ones), and Stop at any time.
+  Even without internet a page's scripts could send data out through WebRTC,
+  so run only pages you trust.
 - **Diffs**: click a commit to see the files it changed and their diffs; the
   same viewer shows staged and unstaged changes. Unified, side by side or the
   whole file, with changed words highlighted, syntax colors, ignore

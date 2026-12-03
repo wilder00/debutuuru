@@ -238,6 +238,26 @@ means adding a module, not a new transport.
   untracked files or a commit; module v14). One result jumps to its line;
   several open a picker. No types: `obj.save()` offers every `save`. The
   Folder tab has no repo search, only the first two steps.
+- HTML preview (`HtmlView.tsx`): by default the page goes into a `srcdoc`
+  iframe without scripts, its relative files inlined as data URLs, and a CSP
+  with no network. Running its scripts is the user's choice (once, or always
+  for a folder: `settings.preview.trusted`). The page is then served by the
+  shell's `preview:` protocol (`src-tauri/src/preview.rs`, files through the
+  agent) under a random per-page token that maps to one repo and commit, in
+  an iframe sandboxed with `allow-scripts` only. That origin has no
+  capabilities, so Tauri refuses its IPC (checked on Windows: `invoke` from a
+  page has no effect, although `__TAURI_INTERNALS__` is injected into the
+  frame); never grant it any. Internet is a second choice, kept in the
+  token's CSP. WebView2 runs the frame in its own process, so a busy page
+  doesn't block the app; WebKitGTK (Linux) is not checked yet.
+  A running page can read what the protocol serves, so it serves less than
+  the repo: no path with a dot segment (`.git`, `.env`…), no symlink
+  (`fs.read_bytes`/`git.read_bytes` refuse them), and in a working tree no
+  file git ignores, except under the folder of a page that is ignored itself
+  (a build in `dist/`). CSP doesn't cover WebRTC: a page can still send data
+  out through STUN/TURN (checked, also with
+  `--force-webrtc-ip-handling-policy`), so the notice says so instead of
+  promising no network.
 - Markdown renders by default (Rendered / Source): react-markdown with GFM,
   emoji, GitHub alerts, KaTeX math and Mermaid (loaded only when a document
   has a diagram). Repo content is untrusted, so raw HTML goes through

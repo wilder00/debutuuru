@@ -13,6 +13,7 @@ import { git } from "./api";
 import { CodeViewer } from "./CodeViewer";
 import { findDefinitions, type Def, type Sym } from "./definitions";
 import { FileIcon } from "./fileIcons";
+import type { PreviewRoot } from "./HtmlView";
 import { FileChanges } from "./FileChanges";
 import { BookmarkButton, FileTreeRows, useBookmarks, useFileTree, type FileTreeState } from "./FileTree";
 import { candidates, langOf, type Link } from "./links";
@@ -155,6 +156,7 @@ export function FilesView({ repo, snapshot, rev, revOptions, onRev, openRequest 
             content={content}
             readBytes={readBytes}
             revLabel={rev?.slice(0, 8)}
+            previewRoot={{ repo, rev }}
             bookmarked={bookmarks.has(selected)}
             onBookmark={() => bookmarks.toggle(selected)}
             changes={{ on: showChanges, onToggle: setShowChanges, view: <FileChanges repo={repo} path={selected} rev={rev} snapshot={snapshot} /> }}
@@ -331,6 +333,8 @@ type PaneProps = {
   readBytes: (path: string) => Promise<FileBytes>;
   /** Short commit shown next to the path (`@ 1a2b3c4d`). */
   revLabel?: string;
+  /** Where an HTML page's scripts may run from, if the user allows it. */
+  previewRoot?: PreviewRoot;
   bookmarked: boolean;
   onBookmark: () => void;
   /** Repositories: the "Changes" toggle and what it shows. */
@@ -344,7 +348,7 @@ type PaneProps = {
 };
 
 /** One file: rendered Markdown or HTML, or the code viewer, and its header. */
-export function FilePane({ path, content, readBytes, revLabel, bookmarked, onBookmark, changes, onFollow, onDefine, goto, onBack }: PaneProps) {
+export function FilePane({ path, content, readBytes, revLabel, previewRoot, bookmarked, onBookmark, changes, onFollow, onDefine, goto, onBack }: PaneProps) {
   const { t } = useTranslation();
   const lang = langOf(path);
   const markdown = lang === "markdown";
@@ -407,7 +411,7 @@ export function FilePane({ path, content, readBytes, revLabel, bookmarked, onBoo
               {markdown ? (
                 <MarkdownView readBytes={readBytes} path={path} text={c.text ?? ""} onFollow={onFollow} />
               ) : (
-                <HtmlView readBytes={readBytes} path={path} text={c.text ?? ""} onFollow={onFollow} />
+                <HtmlView readBytes={readBytes} path={path} text={c.text ?? ""} onFollow={onFollow} root={previewRoot} />
               )}
             </Suspense>
           ) : (

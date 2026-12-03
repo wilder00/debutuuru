@@ -180,6 +180,13 @@
       "color": "Their own colors",
       "theme": "Theme color",
       "hint": "Icons by Material Icon Theme (MIT), as in VS Code. “Theme color” keeps their shapes in the theme's color."
+    },
+    "preview": {
+      "title": "HTML preview",
+      "hint": "Folders and repositories whose HTML pages run their scripts without asking. They run isolated from the app either way.",
+      "empty": "No trusted folders yet. Use “Always for this folder” on a page with scripts.",
+      "network": "Internet",
+      "remove": "Stop trusting"
     }
   },
   "git": {
@@ -326,6 +333,19 @@
         "title_one": "{{count}} definition of <code>{{name}}</code>",
         "title_other": "{{count}} definitions of <code>{{name}}</code>",
         "close": "Close"
+      },
+      "script": {
+        "notice": "This page has scripts, and they aren't running. If you run them, they stay isolated from Debutuuru: they can't use the app, and they can read only this folder's files, not hidden or git-ignored ones. Internet requests are blocked unless you allow them, but a script could still send what it reads out through WebRTC (the technology of video calls), which the preview can't block. Run only pages you trust.",
+        "run": "Run scripts",
+        "trust": "Always for this folder",
+        "trustHint": "Run the scripts of this folder's pages without asking (Settings › HTML preview)",
+        "running": "Scripts are running, isolated from Debutuuru.",
+        "runningTrusted": "Scripts are running: this folder is trusted (Settings › HTML preview).",
+        "networkOn": "Internet allowed",
+        "networkOff": "No internet",
+        "networkHint": "Let the page load files and make requests to sites on the internet",
+        "stop": "Stop",
+        "untrust": "Stop trusting this folder"
       }
     },
     "remote": {

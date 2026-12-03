@@ -2,7 +2,7 @@
 // and plans, often written by agents, next to its worktrees). Read-only,
 // refreshed as files appear or change. Repositories inside are shown as
 // such and open in their own tab.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FolderGit2, FolderOpen } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import type { FileContent } from "../../bindings/FileContent";
@@ -102,6 +102,7 @@ export function FolderView({ folder, active, refreshKey, onOpen }: Props) {
     useCallback((paths: string[]) => fs.statPaths(folder, { paths }), [folder]),
   );
   const readBytes = useCallback((path: string) => fs.readBytes(folder, { path }), [folder]);
+  const previewRoot = useMemo(() => ({ repo: folder, rev: null }), [folder]);
 
   return (
     <div className="folder-view" hidden={!active}>
@@ -147,6 +148,7 @@ export function FolderView({ folder, active, refreshKey, onOpen }: Props) {
               path={selected}
               content={content}
               readBytes={readBytes}
+              previewRoot={previewRoot}
               bookmarked={bookmarks.has(selected)}
               onBookmark={() => bookmarks.toggle(selected)}
               onFollow={follow.follow}

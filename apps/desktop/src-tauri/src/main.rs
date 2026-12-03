@@ -9,6 +9,7 @@
 
 mod agents;
 mod logs;
+mod preview;
 mod settings;
 mod terminal;
 mod wsl;
@@ -248,6 +249,8 @@ fn main() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .manage(preview::Previews::default())
+        .register_asynchronous_uri_scheme_protocol(preview::SCHEME, preview::handle)
         .setup(|app| {
             let config = app.path().app_config_dir()?;
             let data = app.path().app_data_dir()?;
@@ -289,7 +292,9 @@ fn main() {
             term_profiles,
             get_settings,
             save_settings,
-            import_background
+            import_background,
+            preview::preview_open,
+            preview::preview_close
         ])
         .run(tauri::generate_context!())
         .expect("error while running Debutuuru");

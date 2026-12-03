@@ -882,9 +882,11 @@ dependencies = [
 name = "debutuuru-desktop"
 version = "0.3.0"
 dependencies = [
+ "base64 0.23.1",
  "debutuuru-agent",
  "debutuuru-core",
  "debutuuru-protocol",
+ "getrandom 0.3.4",
  "serde",
  "serde_json",
  "tauri",
