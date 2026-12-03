@@ -314,6 +314,8 @@
       "back": "Atrás (Alt+←)",
       "markdownMode": "Vista de Markdown",
       "htmlMode": "Vista de HTML",
+      "jsonMode": "Vista de JSON",
+      "formatted": "Formateado",
       "htmlLimits": "Esta vista previa no ejecuta scripts ni carga nada de internet, así que puede faltar parte de la página",
       "rendered": "Renderizado",
       "source": "Código",

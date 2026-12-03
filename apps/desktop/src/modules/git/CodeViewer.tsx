@@ -7,6 +7,7 @@ import { Compartment, EditorState, type Extension } from "@codemirror/state";
 import { Decoration, EditorView, drawSelection, highlightSpecialChars, keymap, lineNumbers } from "@codemirror/view";
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
 import { defaultKeymap } from "@codemirror/commands";
+import { foldGutter, foldKeymap } from "@codemirror/language";
 import { codeHighlight, codeTheme, languageFor, phrases } from "./codemirror";
 import { rulesFor, type Sym } from "./definitions";
 import { importLinks } from "./importLinks";
@@ -20,12 +21,15 @@ const texts = new Compartment();
 const links = new Compartment();
 /** The line jumped to (a definition), marked. */
 const target = new Compartment();
+/** Fold gutter, for formatted JSON. */
+const folding = new Compartment();
 
 const base: Extension = [
   language.of([]),
   texts.of([]),
   links.of([]),
   target.of([]),
+  folding.of([]),
   EditorState.readOnly.of(true),
   lineNumbers(),
   highlightSpecialChars(),
@@ -46,9 +50,11 @@ type Props = {
   onDefine?: (sym: Sym) => void;
   /** Line to show and mark (1-based); a new `key` jumps again. */
   goto?: { line: number; key: number } | null;
+  /** Fold gutter (Ctrl+Shift+[ / ]) for the language's blocks. */
+  fold?: boolean;
 };
 
-export function CodeViewer({ path, text, onFollow, onDefine, goto }: Props) {
+export function CodeViewer({ path, text, onFollow, onDefine, goto, fold = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const { t, i18n } = useTranslation();
@@ -74,6 +80,7 @@ export function CodeViewer({ path, text, onFollow, onDefine, goto }: Props) {
       effects: [
         texts.reconfigure(phrases(t)),
         links.reconfigure(linksFor(path, text)),
+        folding.reconfigure(fold ? [foldGutter(), keymap.of(foldKeymap)] : []),
       ],
     });
     let stale = false;
@@ -86,7 +93,7 @@ export function CodeViewer({ path, text, onFollow, onDefine, goto }: Props) {
       stale = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, text]);
+  }, [path, text, fold]);
 
   // Jump to a line: centered, marked, with the cursor at its start.
   useEffect(() => {

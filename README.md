@@ -59,6 +59,9 @@ runner, GitHub/GitLab integration, containers and more.
   folder's files (not hidden or git-ignored ones), and Stop at any time.
   Even without internet a page's scripts could send data out through WebRTC,
   so run only pages you trust.
+- **JSON**: minified or messy JSON shows formatted, with foldable blocks,
+  and a switch to the source. Only whitespace changes: big numbers keep every
+  digit, and JSONC comments and trailing commas stay.
 - **Diffs**: click a commit to see the files it changed and their diffs; the
   same viewer shows staged and unstaged changes. Unified, side by side or the
   whole file, with changed words highlighted, syntax colors, ignore

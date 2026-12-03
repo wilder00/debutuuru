@@ -310,6 +310,8 @@
       "back": "Back (Alt+←)",
       "markdownMode": "Markdown view",
       "htmlMode": "HTML view",
+      "jsonMode": "JSON view",
+      "formatted": "Formatted",
       "htmlLimits": "This preview runs no scripts and loads nothing from the internet, so parts of the page may be missing",
       "rendered": "Rendered",
       "source": "Source",

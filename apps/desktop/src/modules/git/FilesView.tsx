@@ -14,6 +14,7 @@ import { CodeViewer } from "./CodeViewer";
 import { findDefinitions, type Def, type Sym } from "./definitions";
 import { FileIcon } from "./fileIcons";
 import type { PreviewRoot } from "./HtmlView";
+import { formatJson, isJsonPath } from "./jsonFormat";
 import { FileChanges } from "./FileChanges";
 import { BookmarkButton, FileTreeRows, useBookmarks, useFileTree, type FileTreeState } from "./FileTree";
 import { candidates, langOf, type Link } from "./links";
@@ -357,6 +358,11 @@ export function FilePane({ path, content, readBytes, revLabel, previewRoot, book
   const c = content && "path" in content && content.path === path ? content : null;
   const err = content && "error" in content ? content.error : null;
   const showChanges = changes?.on ?? false;
+  // JSON: formatted (re-indented) when that changes anything; never for a
+  // truncated file, whose brackets don't close.
+  const json = isJsonPath(path);
+  const formatted = useMemo(() => (json && c?.text && !c.truncated ? formatJson(c.text) : null), [json, c?.text, c?.truncated]);
+  const pretty = formatted !== null && formatted.trimEnd() !== (c?.text ?? "").trimEnd();
   return (
     <div className="file-pane">
       <div className="diff-head">
@@ -367,10 +373,14 @@ export function FilePane({ path, content, readBytes, revLabel, previewRoot, book
         )}
         <span className="path mono">{path}</span>
         <BookmarkButton on={bookmarked} onToggle={onBookmark} className="shown" />
-        {preview && !showChanges && (
-          <div className="segmented" role="radiogroup" aria-label={t(markdown ? "git.filesView.markdownMode" : "git.filesView.htmlMode")}>
+        {(preview || pretty) && !showChanges && (
+          <div
+            className="segmented"
+            role="radiogroup"
+            aria-label={t(markdown ? "git.filesView.markdownMode" : preview ? "git.filesView.htmlMode" : "git.filesView.jsonMode")}
+          >
             <button role="radio" aria-checked={rendered} className={rendered ? "on" : ""} onClick={() => setRendered(true)}>
-              {t("git.filesView.rendered")}
+              {t(preview ? "git.filesView.rendered" : "git.filesView.formatted")}
             </button>
             <button role="radio" aria-checked={!rendered} className={!rendered ? "on" : ""} onClick={() => setRendered(false)}>
               {t("git.filesView.source")}
@@ -414,6 +424,8 @@ export function FilePane({ path, content, readBytes, revLabel, previewRoot, book
                 <HtmlView readBytes={readBytes} path={path} text={c.text ?? ""} onFollow={onFollow} root={previewRoot} />
               )}
             </Suspense>
+          ) : pretty && rendered ? (
+            <CodeViewer path={path} text={formatted} onFollow={onFollow} fold />
           ) : (
             <CodeViewer
               path={path}

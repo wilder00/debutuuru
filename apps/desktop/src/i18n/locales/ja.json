@@ -306,6 +306,8 @@
       "back": "戻る (Alt+←)",
       "markdownMode": "Markdown の表示",
       "htmlMode": "HTML の表示",
+      "jsonMode": "JSON の表示",
+      "formatted": "整形済み",
       "htmlLimits": "このプレビューではスクリプトを実行せず、インターネットからも読み込まないため、ページの一部が表示されないことがあります",
       "rendered": "プレビュー",
       "source": "ソース",

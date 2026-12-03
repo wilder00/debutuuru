@@ -48,6 +48,10 @@ export const codeTheme = EditorView.theme(
     // Imports become links while Ctrl/Cmd is held (see importLinks.ts).
     "&.cm-ctrl-held .cm-import-link, &.cm-ctrl-held .cm-symbol-link": { textDecoration: "underline", textUnderlineOffset: "3px", color: "var(--accent)", cursor: "pointer" },
     ".cm-target-line": { backgroundColor: "var(--accent-soft)" },
+    // Folded block ({…}) and the fold gutter (formatted JSON).
+    ".cm-foldPlaceholder": { backgroundColor: "var(--bg-raised)", border: "1px solid var(--border-subtle)", color: "var(--text-muted)", padding: "0 4px", margin: "0 2px" },
+    ".cm-foldGutter .cm-gutterElement": { cursor: "pointer", padding: "0 2px" },
+    ".cm-foldGutter .cm-gutterElement:hover": { color: "var(--text)" },
   },
   { dark: true },
 );
