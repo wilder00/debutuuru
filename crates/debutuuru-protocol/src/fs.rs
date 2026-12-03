@@ -9,7 +9,8 @@ use ts_rs::TS;
 pub const MODULE: &str = "fs";
 /// 1: tree, read_file, read_bytes, stat_paths, list_files, watch/unwatch and
 ///    `fs.changed`.
-pub const MODULE_VERSION: u32 = 1;
+/// 2: `fs.read_bytes` refuses symlinks instead of following them.
+pub const MODULE_VERSION: u32 = 2;
 
 /// [`FolderParams`] → `Vec<String>`: every file outside the repositories
 /// inside, for quick open.
