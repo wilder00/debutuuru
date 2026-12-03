@@ -25,7 +25,8 @@ runner, GitHub/GitLab integration, containers and more.
   **Folder**, shows the files that aren't in any of the repos (notes and
   plans written by agents, say): read Markdown rendered, follow its links,
   find them with Ctrl+P, and see new or edited files appear as they're
-  written. Repos inside open in their own tab from there.
+  written. Repos inside open in their own tab from there. A folder with no
+  repositories at all opens the same way, as a Folder tab on its own.
 - **Files**: browse the file tree, with an icon for each kind of file and
   folder (Material Icon Theme, in its colors or the theme's), and read any file (syntax highlighting,
   search), as it is now with changes marked, or at any commit (double-click it
@@ -49,6 +50,10 @@ runner, GitHub/GitLab integration, containers and more.
   Alt+← goes back.
 - **Markdown**: READMEs and docs render like on GitHub (tables, task lists,
   alerts, math, Mermaid diagrams), with a switch to the source.
+- **HTML**: pages render inside the app, with their own stylesheets, images
+  and fonts and working links, so a quick look needs no browser. Scripts
+  don't run and nothing loads from the internet; switch to the source to
+  read the code.
 - **Diffs**: click a commit to see the files it changed and their diffs; the
   same viewer shows staged and unstaged changes. Unified, side by side or the
   whole file, with changed words highlighted, syntax colors, ignore

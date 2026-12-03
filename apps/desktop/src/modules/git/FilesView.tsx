@@ -1,6 +1,6 @@
 // Files: the repository's file tree and a read-only viewer, for the working
 // tree (with live changes marked) or for any commit. Ctrl+click on an import
-// opens the imported file; Markdown is shown rendered by default.
+// opens the imported file; Markdown and HTML are shown rendered by default.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, FileDiff, X } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
@@ -32,6 +32,7 @@ type Props = {
 
 // Rendered Markdown (react-markdown, KaTeX…) loads the first time it's shown.
 const MarkdownView = lazy(() => import("./MarkdownView").then((m) => ({ default: m.MarkdownView })));
+const HtmlView = lazy(() => import("./HtmlView").then((m) => ({ default: m.HtmlView })));
 
 export function FilesView({ repo, snapshot, rev, revOptions, onRev, openRequest }: Props) {
   const { t } = useTranslation();
@@ -342,10 +343,12 @@ type PaneProps = {
   onBack?: () => void;
 };
 
-/** One file: rendered Markdown or the code viewer, and its header. */
+/** One file: rendered Markdown or HTML, or the code viewer, and its header. */
 export function FilePane({ path, content, readBytes, revLabel, bookmarked, onBookmark, changes, onFollow, onDefine, goto, onBack }: PaneProps) {
   const { t } = useTranslation();
-  const markdown = langOf(path) === "markdown";
+  const lang = langOf(path);
+  const markdown = lang === "markdown";
+  const preview = markdown || lang === "html";
   const [rendered, setRendered] = useState(true);
   const c = content && "path" in content && content.path === path ? content : null;
   const err = content && "error" in content ? content.error : null;
@@ -360,8 +363,8 @@ export function FilePane({ path, content, readBytes, revLabel, bookmarked, onBoo
         )}
         <span className="path mono">{path}</span>
         <BookmarkButton on={bookmarked} onToggle={onBookmark} className="shown" />
-        {markdown && !showChanges && (
-          <div className="segmented" role="radiogroup" aria-label={t("git.filesView.markdownMode")}>
+        {preview && !showChanges && (
+          <div className="segmented" role="radiogroup" aria-label={t(markdown ? "git.filesView.markdownMode" : "git.filesView.htmlMode")}>
             <button role="radio" aria-checked={rendered} className={rendered ? "on" : ""} onClick={() => setRendered(true)}>
               {t("git.filesView.rendered")}
             </button>
@@ -399,9 +402,13 @@ export function FilePane({ path, content, readBytes, revLabel, bookmarked, onBoo
       ) : (
         <>
           {c.truncated && <div className="banner warn">{t("git.filesView.truncated", { shown: formatBytes(c.text?.length ?? 0), size: formatBytes(c.size) })}</div>}
-          {markdown && rendered ? (
+          {preview && rendered ? (
             <Suspense fallback={<div className="empty">{t("common.loading")}</div>}>
-              <MarkdownView readBytes={readBytes} path={path} text={c.text ?? ""} onFollow={onFollow} />
+              {markdown ? (
+                <MarkdownView readBytes={readBytes} path={path} text={c.text ?? ""} onFollow={onFollow} />
+              ) : (
+                <HtmlView readBytes={readBytes} path={path} text={c.text ?? ""} onFollow={onFollow} />
+              )}
             </Suspense>
           ) : (
             <CodeViewer
