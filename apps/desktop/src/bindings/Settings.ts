@@ -3,6 +3,7 @@ import type { Appearance } from "./Appearance";
 import type { DiffSettings } from "./DiffSettings";
 import type { GitSettings } from "./GitSettings";
 import type { LayoutSettings } from "./LayoutSettings";
+import type { PreviewSettings } from "./PreviewSettings";
 import type { Session } from "./Session";
 import type { TerminalSettings } from "./TerminalSettings";
 import type { UpdateSettings } from "./UpdateSettings";
@@ -36,4 +37,9 @@ terminal: TerminalSettings,
 /**
  * Side panels shown. Added without a schema bump.
  */
-layout: LayoutSettings, };
+layout: LayoutSettings, 
+/**
+ * HTML preview: folders whose pages may run scripts. Added without a
+ * schema bump.
+ */
+preview: PreviewSettings, };

@@ -27,7 +27,9 @@ pub const MODULE: &str = "git";
 /// 13: `git.update_branch` (bring one branch up to date from its remote
 ///     without checking it out).
 /// 14: `git.grep` (find where a name is defined).
-pub const MODULE_VERSION: u32 = 14;
+/// 15: `git.read_bytes` refuses symlinks in the working tree instead of
+///     following them.
+pub const MODULE_VERSION: u32 = 15;
 
 /// [`RepoParams`] → [`Snapshot`]
 pub const SNAPSHOT: &str = "git.snapshot";

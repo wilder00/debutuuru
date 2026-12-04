@@ -10,6 +10,7 @@ import { generateTheme } from "../theme/generate";
 import { CUSTOM, PRESETS, resolveInputs } from "../theme/presets";
 import { useSettings } from "./SettingsProvider";
 import { TerminalSection } from "./TerminalSection";
+import { PreviewSection } from "./PreviewSection";
 import { UpdatesSection } from "./UpdatesSection";
 import { WslCommandSection } from "./WslCommandSection";
 
@@ -173,6 +174,7 @@ export function AppearancePanel({ onClose }: { onClose: () => void }) {
         <GitSshSection />
         <TerminalSection Section={Section} />
         <WslCommandSection Section={Section} />
+        <PreviewSection Section={Section} />
         <UpdatesSection Section={Section} />
       </aside>
     </div>

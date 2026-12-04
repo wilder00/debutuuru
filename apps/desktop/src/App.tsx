@@ -94,7 +94,7 @@ export function App() {
       updateSession({
         ...s,
         open_repos: [...rest.slice(0, at), ...repos, ...rest.slice(at)],
-        active: s.active && inGroup(s.active) ? s.active : members[0],
+        active: s.active && inGroup(s.active) ? s.active : (members[0] ?? folder),
         groups: [...groups, { folder, repos, collapsed: false }],
         recent_groups: [folder, ...s.recent_groups.filter((r) => r !== folder)].slice(0, 20),
       });
@@ -106,7 +106,8 @@ export function App() {
 
   /** Opens (or focuses) a repo tab. Paths are canonicalized first so the same
    *  repo typed two ways doesn't get two tabs. A folder that isn't a
-   *  repository opens the repositories inside it as a group. */
+   *  repository opens as a folder tab, with the repositories inside it (if
+   *  any) as its group. */
   const open = useCallback(
     async (path: string) => {
       const p = path.trim();
@@ -119,8 +120,9 @@ export function App() {
         // Agents older than git module v10: open it as a repository.
       }
       if (found && !found.inside_repo) {
-        if (found.repos.length === 0) {
-          setError(t("open.noRepos", { folder: key }));
+        // No repositories inside: it opens as a folder tab alone.
+        if (found.repos.length === 0 && (await pathKind(key)) !== "dir") {
+          setError(t("open.missing", { folder: key }));
           return;
         }
         const members = await Promise.all(found.repos.map((r) => resolvePath(agentPathToRepo(key, r))));
@@ -146,14 +148,22 @@ export function App() {
     async (path: string) => {
       try {
         if ((await pathKind(path)) !== "file") return await open(path);
-        const { repo, path: rel } = await locateFile(path);
-        await open(repo);
-        emit("open-file", { repo, path: rel });
+        const at = await locateFile(path).catch(() => null);
+        if (at) {
+          await open(at.repo);
+          emit("open-file", at);
+          return;
+        }
+        // Not in a repository: its folder opens as a folder tab.
+        const dir = path.replace(/[\/][^\/]*$/, "");
+        const folder = await resolvePath(dir);
+        openGroup(folder, []);
+        emit("open-file", { repo: folder, path: path.slice(dir.length + 1) });
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
       }
     },
-    [open],
+    [open, openGroup],
   );
 
   const [distros, setDistros] = useState<string[]>([]);

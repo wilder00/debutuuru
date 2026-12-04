@@ -337,12 +337,17 @@ impl Folder {
         self.read(&path)
     }
 
-    /// The bytes of `path` (base64), up to [`MAX_BYTES`].
+    /// The bytes of `path` (base64), up to [`MAX_BYTES`]. A symlink is
+    /// refused, not followed: it could point anywhere (`~/.ssh/id_rsa`), and
+    /// these bytes reach rendered pages, including ones running scripts.
     pub fn read_bytes(&self, path: &str) -> Result<FileBytes> {
         use base64::Engine;
         let path = clean_rel(path)?;
         let full = self.inside_root(&path)?;
-        let meta = std::fs::metadata(&full).map_err(io_err)?;
+        let meta = std::fs::symlink_metadata(&full).map_err(io_err)?;
+        if meta.file_type().is_symlink() {
+            return Err(Error::InvalidPath(format!("{path} is a symbolic link")));
+        }
         if !meta.is_file() {
             return Err(Error::InvalidPath(format!("{path} is not a file")));
         }

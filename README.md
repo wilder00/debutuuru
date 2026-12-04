@@ -25,7 +25,8 @@ runner, GitHub/GitLab integration, containers and more.
   **Folder**, shows the files that aren't in any of the repos (notes and
   plans written by agents, say): read Markdown rendered, follow its links,
   find them with Ctrl+P, and see new or edited files appear as they're
-  written. Repos inside open in their own tab from there.
+  written. Repos inside open in their own tab from there. A folder with no
+  repositories at all opens the same way, as a Folder tab on its own.
 - **Files**: browse the file tree, with an icon for each kind of file and
   folder (Material Icon Theme, in its colors or the theme's), and read any file (syntax highlighting,
   search), as it is now with changes marked, or at any commit (double-click it
@@ -49,6 +50,22 @@ runner, GitHub/GitLab integration, containers and more.
   Alt+← goes back.
 - **Markdown**: READMEs and docs render like on GitHub (tables, task lists,
   alerts, math, Mermaid diagrams), with a switch to the source.
+- **HTML**: pages render inside the app, with their own stylesheets, images
+  and fonts and working links, so a quick look needs no browser. Scripts
+  don't run and nothing loads from the internet until you allow it: a page
+  with scripts offers to run them once or always for that folder (Settings ›
+  HTML preview), and internet is a second switch. Running pages stay isolated
+  from the app: their own origin with no access to Debutuuru, only their
+  folder's files (not hidden or git-ignored ones), and Stop at any time.
+  Even without internet a page's scripts could send data out through WebRTC,
+  so run only pages you trust.
+- **JSON**: minified or messy JSON shows formatted, with foldable blocks,
+  and a switch to the source. Only whitespace changes: big numbers keep every
+  digit, and JSONC comments and trailing commas stay.
+- **SVG and images**: SVGs show drawn, with a switch to the source (as an
+  image, so their scripts never run and they load nothing from the
+  internet). PNG, JPEG, GIF, WebP, AVIF, BMP and ICO files show too, shrunk
+  to fit or at 100% with a click, with their size in pixels.
 - **Diffs**: click a commit to see the files it changed and their diffs; the
   same viewer shows staged and unstaged changes. Unified, side by side or the
   whole file, with changed words highlighted, syntax colors, ignore

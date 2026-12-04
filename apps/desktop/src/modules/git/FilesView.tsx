@@ -1,6 +1,6 @@
 // Files: the repository's file tree and a read-only viewer, for the working
 // tree (with live changes marked) or for any commit. Ctrl+click on an import
-// opens the imported file; Markdown is shown rendered by default.
+// opens the imported file; Markdown and HTML are shown rendered by default.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, FileDiff, X } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
@@ -13,6 +13,8 @@ import { git } from "./api";
 import { CodeViewer } from "./CodeViewer";
 import { findDefinitions, type Def, type Sym } from "./definitions";
 import { FileIcon } from "./fileIcons";
+import type { PreviewRoot } from "./HtmlView";
+import { formatJson, isJsonPath } from "./jsonFormat";
 import { FileChanges } from "./FileChanges";
 import { BookmarkButton, FileTreeRows, useBookmarks, useFileTree, type FileTreeState } from "./FileTree";
 import { candidates, langOf, type Link } from "./links";
@@ -32,6 +34,7 @@ type Props = {
 
 // Rendered Markdown (react-markdown, KaTeX…) loads the first time it's shown.
 const MarkdownView = lazy(() => import("./MarkdownView").then((m) => ({ default: m.MarkdownView })));
+const HtmlView = lazy(() => import("./HtmlView").then((m) => ({ default: m.HtmlView })));
 
 export function FilesView({ repo, snapshot, rev, revOptions, onRev, openRequest }: Props) {
   const { t } = useTranslation();
@@ -154,6 +157,7 @@ export function FilesView({ repo, snapshot, rev, revOptions, onRev, openRequest 
             content={content}
             readBytes={readBytes}
             revLabel={rev?.slice(0, 8)}
+            previewRoot={{ repo, rev }}
             bookmarked={bookmarks.has(selected)}
             onBookmark={() => bookmarks.toggle(selected)}
             changes={{ on: showChanges, onToggle: setShowChanges, view: <FileChanges repo={repo} path={selected} rev={rev} snapshot={snapshot} /> }}
@@ -330,6 +334,8 @@ type PaneProps = {
   readBytes: (path: string) => Promise<FileBytes>;
   /** Short commit shown next to the path (`@ 1a2b3c4d`). */
   revLabel?: string;
+  /** Where an HTML page's scripts may run from, if the user allows it. */
+  previewRoot?: PreviewRoot;
   bookmarked: boolean;
   onBookmark: () => void;
   /** Repositories: the "Changes" toggle and what it shows. */
@@ -342,14 +348,22 @@ type PaneProps = {
   onBack?: () => void;
 };
 
-/** One file: rendered Markdown or the code viewer, and its header. */
-export function FilePane({ path, content, readBytes, revLabel, bookmarked, onBookmark, changes, onFollow, onDefine, goto, onBack }: PaneProps) {
+/** One file: rendered Markdown or HTML, or the code viewer, and its header. */
+export function FilePane({ path, content, readBytes, revLabel, previewRoot, bookmarked, onBookmark, changes, onFollow, onDefine, goto, onBack }: PaneProps) {
   const { t } = useTranslation();
-  const markdown = langOf(path) === "markdown";
+  const lang = langOf(path);
+  const markdown = lang === "markdown";
+  const svg = /\.svg$/i.test(path);
+  const preview = markdown || lang === "html" || svg;
   const [rendered, setRendered] = useState(true);
   const c = content && "path" in content && content.path === path ? content : null;
   const err = content && "error" in content ? content.error : null;
   const showChanges = changes?.on ?? false;
+  // JSON: formatted (re-indented) when that changes anything; never for a
+  // truncated file, whose brackets don't close.
+  const json = isJsonPath(path);
+  const formatted = useMemo(() => (json && c?.text && !c.truncated ? formatJson(c.text) : null), [json, c?.text, c?.truncated]);
+  const pretty = formatted !== null && formatted.trimEnd() !== (c?.text ?? "").trimEnd();
   return (
     <div className="file-pane">
       <div className="diff-head">
@@ -360,10 +374,14 @@ export function FilePane({ path, content, readBytes, revLabel, bookmarked, onBoo
         )}
         <span className="path mono">{path}</span>
         <BookmarkButton on={bookmarked} onToggle={onBookmark} className="shown" />
-        {markdown && !showChanges && (
-          <div className="segmented" role="radiogroup" aria-label={t("git.filesView.markdownMode")}>
+        {(preview || pretty) && !showChanges && (
+          <div
+            className="segmented"
+            role="radiogroup"
+            aria-label={t(markdown ? "git.filesView.markdownMode" : svg ? "git.filesView.svgMode" : preview ? "git.filesView.htmlMode" : "git.filesView.jsonMode")}
+          >
             <button role="radio" aria-checked={rendered} className={rendered ? "on" : ""} onClick={() => setRendered(true)}>
-              {t("git.filesView.rendered")}
+              {t(preview ? "git.filesView.rendered" : "git.filesView.formatted")}
             </button>
             <button role="radio" aria-checked={!rendered} className={!rendered ? "on" : ""} onClick={() => setRendered(false)}>
               {t("git.filesView.source")}
@@ -394,15 +412,25 @@ export function FilePane({ path, content, readBytes, revLabel, bookmarked, onBoo
         <div className="empty">
           <Trans i18nKey="git.filesView.symlink" values={{ target: c.link_target }} components={{ code: <code className="mono" /> }} />
         </div>
+      ) : c.binary && imageMime(path) ? (
+        <ImageView path={path} mime={imageMime(path)!} content={c} readBytes={readBytes} />
       ) : c.binary ? (
         <div className="empty">{t("git.filesView.binary", { size: formatBytes(c.size) })}</div>
       ) : (
         <>
           {c.truncated && <div className="banner warn">{t("git.filesView.truncated", { shown: formatBytes(c.text?.length ?? 0), size: formatBytes(c.size) })}</div>}
-          {markdown && rendered ? (
+          {svg && rendered ? (
+            <SvgView path={path} text={c.text ?? ""} />
+          ) : preview && rendered ? (
             <Suspense fallback={<div className="empty">{t("common.loading")}</div>}>
-              <MarkdownView readBytes={readBytes} path={path} text={c.text ?? ""} onFollow={onFollow} />
+              {markdown ? (
+                <MarkdownView readBytes={readBytes} path={path} text={c.text ?? ""} onFollow={onFollow} />
+              ) : (
+                <HtmlView readBytes={readBytes} path={path} text={c.text ?? ""} onFollow={onFollow} root={previewRoot} />
+              )}
             </Suspense>
+          ) : pretty && rendered ? (
+            <CodeViewer path={path} text={formatted} onFollow={onFollow} fold />
           ) : (
             <CodeViewer
               path={path}
@@ -414,6 +442,81 @@ export function FilePane({ path, content, readBytes, revLabel, bookmarked, onBoo
           )}
         </>
       )}
+    </div>
+  );
+}
+
+/** An SVG drawn as an image, fit to the pane on a checkerboard (transparent
+ *  parts show as such). As <img>, its scripts never run and it loads nothing
+ *  external, so any SVG from the repo is safe to show. */
+function SvgView({ path, text }: { path: string; text: string }) {
+  const { t } = useTranslation();
+  const src = useMemo(() => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(text), [text]);
+  /** The src that failed to draw (so a new text starts clean). */
+  const [failed, setFailed] = useState<string | null>(null);
+  if (failed === src) return <div className="empty">{t("git.filesView.svgFailed")}</div>;
+  return (
+    <div className="svg-view">
+      <img src={src} alt={path} onError={() => setFailed(src)} />
+    </div>
+  );
+}
+
+const IMAGE_MIME: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  avif: "image/avif",
+  bmp: "image/bmp",
+  ico: "image/x-icon",
+};
+const imageMime = (path: string): string | undefined => IMAGE_MIME[path.slice(path.lastIndexOf(".") + 1).toLowerCase()];
+
+/** A raster image (PNG, JPEG, GIF, WebP…), read through the agent (up to its
+ *  10 MiB). Shown at its size, or shrunk to fit (never enlarged); click to
+ *  see it at 100%. */
+function ImageView({ path, mime, content, readBytes }: { path: string; mime: string; content: FileContent; readBytes: (path: string) => Promise<FileBytes> }) {
+  const { t } = useTranslation();
+  const [src, setSrc] = useState<{ path: string; url: string } | { path: string; error: string } | null>(null);
+  const [size, setSize] = useState<[number, number] | null>(null);
+  const [actual, setActual] = useState(false);
+
+  // `content` is new whenever the file was read again (it changed).
+  useEffect(() => {
+    let stale = false;
+    setSize(null);
+    readBytes(path).then(
+      (b) => !stale && setSrc({ path, url: `data:${mime};base64,${b.base64}` }),
+      (e) => !stale && setSrc({ path, error: e instanceof Error ? e.message : String(e) }),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [path, mime, readBytes, content]);
+  useEffect(() => setActual(false), [path]);
+
+  if (!src || src.path !== path) return <div className="empty">{t("common.loading")}</div>;
+  if ("error" in src) {
+    return (
+      <div className="empty">
+        {t("git.filesView.binary", { size: formatBytes(content.size) })} {src.error}
+      </div>
+    );
+  }
+  return (
+    <div className="image-view">
+      <div className={"image-stage" + (actual ? " actual" : "")}>
+        <img
+          src={src.url}
+          alt={path}
+          onLoad={(e) => setSize([e.currentTarget.naturalWidth, e.currentTarget.naturalHeight])}
+          onClick={() => setActual((a) => !a)}
+          title={t(actual ? "git.filesView.image.fit" : "git.filesView.image.actual")}
+        />
+      </div>
+      {size && <div className="image-info hint">{t("git.filesView.image.size", { w: size[0], h: size[1] })}</div>}
     </div>
   );
 }

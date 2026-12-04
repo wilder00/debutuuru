@@ -40,6 +40,28 @@ pub struct Settings {
     pub terminal: TerminalSettings,
     /// Side panels shown. Added without a schema bump.
     pub layout: LayoutSettings,
+    /// HTML preview: folders whose pages may run scripts. Added without a
+    /// schema bump.
+    pub preview: PreviewSettings,
+}
+
+/// Folders and repositories trusted to run the scripts of their HTML pages
+/// in the preview (which stays isolated from the app either way).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[serde(default)]
+#[ts(export)]
+pub struct PreviewSettings {
+    pub trusted: Vec<TrustedFolder>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[serde(default)]
+#[ts(export)]
+pub struct TrustedFolder {
+    /// The repository or folder, as its tab names it.
+    pub path: String,
+    /// Its pages may also reach the internet.
+    pub network: bool,
 }
 
 /// The terminal panel: the user's own profiles (detected ones aren't stored),
@@ -341,6 +363,7 @@ impl Default for Settings {
             diff: DiffSettings::default(),
             layout: LayoutSettings::default(),
             terminal: TerminalSettings::default(),
+            preview: PreviewSettings::default(),
         }
     }
 }

@@ -6,6 +6,7 @@ import type { Appearance } from "../bindings/Appearance";
 import type { DiffSettings } from "../bindings/DiffSettings";
 import type { TerminalSettings } from "../bindings/TerminalSettings";
 import type { LayoutSettings } from "../bindings/LayoutSettings";
+import type { PreviewSettings } from "../bindings/PreviewSettings";
 import type { GitSettings } from "../bindings/GitSettings";
 import type { LoadedSettings } from "../bindings/LoadedSettings";
 import type { Session } from "../bindings/Session";
@@ -27,6 +28,7 @@ type Ctx = {
   diff: DiffSettings;
   terminal: TerminalSettings;
   layout: LayoutSettings;
+  preview: PreviewSettings;
   backgroundPath: string | null;
   readOnly: boolean;
   notice: string | null;
@@ -39,6 +41,7 @@ type Ctx = {
   updateDiff: (patch: Partial<DiffSettings>) => void;
   updateTerminal: (patch: Partial<TerminalSettings>) => void;
   updateLayout: (patch: Partial<LayoutSettings>) => void;
+  updatePreview: (patch: Partial<PreviewSettings>) => void;
   setBackground: (bg: Appearance["background"], path: string | null) => void;
   dismissNotice: () => void;
 };
@@ -67,6 +70,7 @@ export const DEFAULT_SETTINGS: Settings = {
   diff: { layout: "unified", word_highlight: true, ignore_whitespace: false, context_lines: 3, syntax_highlight: true, wrap_lines: false },
   terminal: { default_profile: null, profiles: [], panel_height: 280 },
   layout: { sidebar: true, changes: true, changes_view: "list" },
+  preview: { trusted: [] },
 };
 
 /** Font names come from the user; keep only characters valid in a family name. */
@@ -157,6 +161,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     (patch: Partial<LayoutSettings>) => change((s) => ({ ...s, layout: { ...s.layout, ...patch } })),
     [change],
   );
+  const updatePreview = useCallback(
+    (patch: Partial<PreviewSettings>) => change((s) => ({ ...s, preview: { ...s.preview, ...patch } })),
+    [change],
+  );
   const setBackground = useCallback(
     (bg: Appearance["background"], path: string | null) => {
       setBackgroundPath(path);
@@ -175,6 +183,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     diff: settings.diff,
     terminal: settings.terminal,
     layout: settings.layout,
+    preview: settings.preview,
     backgroundPath,
     readOnly,
     notice,
@@ -187,6 +196,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     updateDiff,
     updateTerminal,
     updateLayout,
+    updatePreview,
     setBackground,
     dismissNotice: () => setNotice(null),
   };

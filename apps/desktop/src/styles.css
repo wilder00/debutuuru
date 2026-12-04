@@ -584,6 +584,30 @@ select { height: 28px; background: var(--bg-raised); border: 1px solid var(--bor
   border: 1px solid var(--border-subtle); border-radius: var(--radius);
 }
 
+/* Rendered HTML (modules/git/HtmlView.tsx). The frame gets the browser's
+   default page color (the Canvas system color in a light scheme), which
+   pages are written against; a page that sets its own colors covers it. */
+.html-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.html-frame { flex: 1; min-height: 0; width: 100%; border: 0; color-scheme: light; background: Canvas; }
+.html-scripts { flex-wrap: wrap; }
+/* SVG preview (FilesView.tsx): fit to the pane, on a checkerboard. */
+.svg-view { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto;
+  background: repeating-conic-gradient(var(--bg-raised) 0 25%, var(--bg-panel) 0 50%) 0 0 / 16px 16px; }
+.svg-view img { width: 100%; height: 100%; object-fit: contain; }
+/* Raster images (FilesView.tsx): shrunk to fit, or 100% (click) with scroll. */
+.image-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.image-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto;
+  background: repeating-conic-gradient(var(--bg-raised) 0 25%, var(--bg-panel) 0 50%) 0 0 / 16px 16px; }
+.image-stage img { max-width: 100%; max-height: 100%; cursor: zoom-in; image-rendering: auto; }
+.image-stage.actual { align-items: flex-start; justify-content: flex-start; }
+.image-stage.actual img { max-width: none; max-height: none; cursor: zoom-out; margin: auto; }
+.image-info { padding: 4px 12px; border-top: 1px solid var(--border-subtle); }
+.trusted-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.trusted-row .check { display: inline-flex; align-items: center; gap: 6px; }
+.trusted-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.html-scripts button { display: inline-flex; align-items: center; gap: 4px; }
+.html-scripts button.on { color: var(--accent); }
+
 /* Rendered Markdown (modules/git/MarkdownView.tsx), GitHub-like. */
 .markdown-scroll { flex: 1; min-height: 0; overflow: auto; }
 .markdown-body { max-width: 900px; margin: 0 auto; padding: 20px 28px 48px; line-height: 1.6; font-size: 1.05em; color: var(--text); user-select: text; overflow-wrap: break-word; }

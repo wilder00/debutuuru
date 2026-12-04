@@ -180,6 +180,13 @@
       "color": "Their own colors",
       "theme": "Theme color",
       "hint": "Icons by Material Icon Theme (MIT), as in VS Code. “Theme color” keeps their shapes in the theme's color."
+    },
+    "preview": {
+      "title": "HTML preview",
+      "hint": "Folders and repositories whose HTML pages run their scripts without asking. They run isolated from the app either way.",
+      "empty": "No trusted folders yet. Use “Always for this folder” on a page with scripts.",
+      "network": "Internet",
+      "remove": "Stop trusting"
     }
   },
   "git": {
@@ -302,6 +309,17 @@
       "linkNotFound": "“{{spec}}” isn't a file of this repository (an external package, or a path it can't resolve).",
       "back": "Back (Alt+←)",
       "markdownMode": "Markdown view",
+      "htmlMode": "HTML view",
+      "svgMode": "SVG view",
+      "svgFailed": "This SVG can't be drawn: it's invalid or incomplete. Switch to Source to read it.",
+      "image": {
+        "actual": "Click to see it at its real size",
+        "fit": "Click to fit it to the pane",
+        "size": "{{w}} × {{h}} px"
+      },
+      "jsonMode": "JSON view",
+      "formatted": "Formatted",
+      "htmlLimits": "This preview runs no scripts and loads nothing from the internet, so parts of the page may be missing",
       "rendered": "Rendered",
       "source": "Source",
       "changes": {
@@ -324,6 +342,19 @@
         "title_one": "{{count}} definition of <code>{{name}}</code>",
         "title_other": "{{count}} definitions of <code>{{name}}</code>",
         "close": "Close"
+      },
+      "script": {
+        "notice": "This page has scripts, and they aren't running. If you run them, they stay isolated from Debutuuru: they can't use the app, and they can read only this folder's files, not hidden or git-ignored ones. Internet requests are blocked unless you allow them, but a script could still send what it reads out through WebRTC (the technology of video calls), which the preview can't block. Run only pages you trust.",
+        "run": "Run scripts",
+        "trust": "Always for this folder",
+        "trustHint": "Run the scripts of this folder's pages without asking (Settings › HTML preview)",
+        "running": "Scripts are running, isolated from Debutuuru.",
+        "runningTrusted": "Scripts are running: this folder is trusted (Settings › HTML preview).",
+        "networkOn": "Internet allowed",
+        "networkOff": "No internet",
+        "networkHint": "Let the page load files and make requests to sites on the internet",
+        "stop": "Stop",
+        "untrust": "Stop trusting this folder"
       }
     },
     "remote": {
@@ -564,10 +595,10 @@
     "folder": "Open folder…",
     "file": "Open file…",
     "browseWsl": "Browse in WSL ({{distro}})…",
+    "missing": "{{folder}} doesn't exist or isn't a folder",
     "recent": "Recent",
     "forget": "Remove from recent",
-    "drop": "Drop a folder to open it as a repository, or a file to open it in its repository",
-    "noRepos": "No Git repositories in {{folder}} (searched two folder levels down)",
+    "drop": "Drop a folder to open it (as a repository if it is one), or a file to open it in its repository or folder",
     "groupHint": "Opens the repositories inside it as a group of tabs",
     "group": "group",
     "pickTitle_one": "{{count}} repository in this folder",
