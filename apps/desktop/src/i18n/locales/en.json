@@ -680,6 +680,13 @@
       "title": "Favorites",
       "add": "Mark as favorite",
       "remove": "Remove from favorites"
+    },
+    "menu": {
+      "revealExplorer": "Show in File Explorer",
+      "revealFiles": "Show in file manager",
+      "copyPath": "Copy path",
+      "copyRelative": "Copy relative path",
+      "revealFailed": "Couldn't show it in the file manager: {{error}}"
     }
   }
 }

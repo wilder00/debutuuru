@@ -64,6 +64,22 @@ const WSL = /^\\\\wsl(?:\$|\.localhost)\\([^\\]+)/i;
 /** `Ubuntu` for `\\wsl.localhost\Ubuntu\…`, else null. */
 export const wslDistro = (repo: string) => WSL.exec(repo)?.[1] ?? null;
 
+/** `\\wsl.localhost\Ubuntu\home\me\app` → `/home/me/app`. */
+export const linuxPath = (repo: string) => repo.replace(WSL, "").replace(/\\/g, "/") || "/";
+
+/** A file of a repo or folder (`rel`: `/`-separated) as the user would type
+ *  it where the repo lives: Linux paths for WSL and Linux, Windows paths
+ *  (backslashes) for Windows. */
+export function filePaths(repo: string, rel: string): { full: string; relative: string } {
+  if (wslDistro(repo)) {
+    const base = linuxPath(repo);
+    return { full: (base === "/" ? "" : base) + "/" + rel, relative: rel };
+  }
+  if (repo.startsWith("/")) return { full: repo.replace(/\/+$/, "") + "/" + rel, relative: rel };
+  const win = rel.replace(/\//g, "\\");
+  return { full: repo.replace(/\\+$/, "") + "\\" + win, relative: win };
+}
+
 /** Converts a path reported by the repo's agent into a tab key. */
 export function agentPathToRepo(repo: string, agentPath: string): string {
   const d = wslDistro(repo);

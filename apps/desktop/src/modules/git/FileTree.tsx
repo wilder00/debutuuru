@@ -3,9 +3,14 @@
 // Back returns to files opened before following links, and files marked as
 // favorites are listed on top.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronRight, FileSymlink, FolderGit2, Loader2, Star } from "lucide-react";
+import { invoke } from "@tauri-apps/api/core";
+import { ChevronRight, Copy, FileSymlink, FolderGit2, FolderOpen, Loader2, Star } from "lucide-react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { TreeEntry } from "../../bindings/TreeEntry";
+import { isWindowsHost } from "../../lib/open";
+import { filePaths } from "../../lib/rpc";
+import { useDismiss } from "../../lib/useDismiss";
 import { useSettings } from "../../settings/SettingsProvider";
 import { FileIcon } from "./fileIcons";
 
@@ -181,13 +186,46 @@ type RowsProps = {
   trailing?: (entry: TreeEntry) => ReactNode;
   /** Messages under the favorites when the root is empty. */
   empty: string;
+  /** The repo or folder (tab key): right-click offers its files' paths. */
+  root?: string;
+  /** The files are on disk (not a past commit): "Show in Explorer" too. */
+  onDisk?: boolean;
 };
 
 /** The tree's rows with keyboard navigation, and the favorites above them. */
-export function FileTreeRows({ tree, label, bookmarks, trailing, empty }: RowsProps) {
+export function FileTreeRows({ tree, label, bookmarks, trailing, empty, root: base, onDisk = false }: RowsProps) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const { rows, expanded, selected, dirs, root } = tree;
+  const [menu, setMenu] = useState<{ x: number; y: number; path: string } | null>(null);
+  const menuRef = useDismiss<HTMLDivElement>(menu !== null, () => setMenu(null));
+  /** Why "Show in Explorer" failed, shown above the tree for a moment. */
+  const [failure, setFailure] = useState<string | null>(null);
+  useEffect(() => {
+    if (!failure) return;
+    const id = setTimeout(() => setFailure(null), 6000);
+    return () => clearTimeout(id);
+  }, [failure]);
+
+  const openMenu = base
+    ? (path: string) => (e: React.MouseEvent) => {
+        e.preventDefault();
+        tree.setSelected(path);
+        setMenu({ x: e.clientX, y: e.clientY, path });
+      }
+    : () => undefined;
+  const copy = (text: string) => {
+    setMenu(null);
+    void navigator.clipboard.writeText(text);
+  };
+  const reveal = (path: string) => {
+    setMenu(null);
+    setFailure(null);
+    invoke("reveal_in_file_manager", { repo: base, path }).catch((e: unknown) =>
+      setFailure(t("files.menu.revealFailed", { error: e && typeof e === "object" && "message" in e ? String(e.message) : String(e) })),
+    );
+  };
+  const paths = menu && base ? filePaths(base, menu.path) : null;
 
   // Keep the selected row visible (keyboard, Back, followed links).
   useEffect(() => {
@@ -223,7 +261,7 @@ export function FileTreeRows({ tree, label, bookmarks, trailing, empty }: RowsPr
             const name = p.split("/").pop() ?? p;
             const dir = p.slice(0, Math.max(0, p.length - name.length - 1));
             return (
-              <div key={p} className={"item bookmark-row" + (selected === p ? " selected" : "")} title={p} onClick={() => tree.go(p)}>
+              <div key={p} className={"item bookmark-row" + (selected === p ? " selected" : "")} title={p} onClick={() => tree.go(p)} onContextMenu={openMenu(p)}>
                 <FileIcon name={name} folder={false} open={false} />
                 <span className="label">{name}</span>
                 {dir && <span className="hint bookmark-dir">{dir}</span>}
@@ -231,6 +269,11 @@ export function FileTreeRows({ tree, label, bookmarks, trailing, empty }: RowsPr
               </div>
             );
           })}
+        </div>
+      )}
+      {failure && (
+        <div className="empty-line danger" role="alert">
+          {failure}
         </div>
       )}
       {root === "loading" && <div className="empty-line">{t("common.loading")}</div>}
@@ -252,6 +295,7 @@ export function FileTreeRows({ tree, label, bookmarks, trailing, empty }: RowsPr
               tree.setSelected(entry.path);
               tree.toggle(entry);
             }}
+            onContextMenu={openMenu(entry.path)}
             title={entry.path}
           >
             <span className={"chev" + (open ? " open" : "")}>{entry.kind === "dir" && (d === "loading" ? <Loader2 size={12} className="spin" /> : <ChevronRight size={12} />)}</span>
@@ -263,6 +307,26 @@ export function FileTreeRows({ tree, label, bookmarks, trailing, empty }: RowsPr
         );
       })}
       {Array.isArray(root) && root.length === 0 && <div className="empty-line">{empty}</div>}
+      {menu &&
+        paths &&
+        createPortal(
+          <div className="menu context-menu" role="menu" ref={menuRef} style={{ left: Math.min(menu.x, window.innerWidth - 250), top: Math.min(menu.y, window.innerHeight - 120) }}>
+            {onDisk && (
+              <button role="menuitem" onClick={() => reveal(menu.path)}>
+                <FolderOpen size={14} /> {t(isWindowsHost ? "files.menu.revealExplorer" : "files.menu.revealFiles")}
+              </button>
+            )}
+            {onDisk && <div className="menu-sep" role="separator" />}
+            <button role="menuitem" title={paths.full} onClick={() => copy(paths.full)}>
+              <Copy size={14} /> {t("files.menu.copyPath")}
+            </button>
+            <button role="menuitem" title={paths.relative} onClick={() => copy(paths.relative)}>
+              <Copy size={14} /> {t("files.menu.copyRelative")}
+            </button>
+          </div>,
+          // On <body>: the panel's blur would clip a fixed menu inside it.
+          document.body,
+        )}
     </div>
   );
 }
