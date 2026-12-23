@@ -4,6 +4,12 @@ All notable changes are recorded here by release-plz from Conventional Commits.
 
 ## [Unreleased]
 
+## [0.5.0](https://github.com/wilder00/debutuuru/compare/v0.4.0...v0.5.0) - 2026-12-23
+
+### Added
+
+- right-click a file to show it in File Explorer or copy its path
+
 ## [0.4.0](https://github.com/wilder00/debutuuru/compare/v0.3.1...v0.4.0) - 2026-12-04
 
 ### Added
