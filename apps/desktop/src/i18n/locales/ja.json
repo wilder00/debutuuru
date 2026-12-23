@@ -663,6 +663,13 @@
       "title": "お気に入り",
       "add": "お気に入りに追加",
       "remove": "お気に入りから削除"
+    },
+    "menu": {
+      "revealExplorer": "エクスプローラーで表示",
+      "revealFiles": "ファイルマネージャーで表示",
+      "copyPath": "パスをコピー",
+      "copyRelative": "相対パスをコピー",
+      "revealFailed": "ファイルマネージャーで表示できませんでした: {{error}}"
     }
   }
 }

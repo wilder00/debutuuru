@@ -116,6 +116,8 @@ export function FolderView({ folder, active, refreshKey, onOpen }: Props) {
             tree={tree}
             label={t("folder.label")}
             bookmarks={bookmarks}
+            root={folder}
+            onDisk
             empty={t("folder.empty")}
             trailing={(entry) => entry.kind === "submodule" && <span className="hint">{t("folder.repo")}</span>}
           />

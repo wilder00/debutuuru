@@ -4,15 +4,12 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { SpawnParams } from "../../bindings/SpawnParams";
 import type { TerminalProfile } from "../../bindings/TerminalProfile";
-import { wslDistro } from "../../lib/rpc";
+import { linuxPath, wslDistro } from "../../lib/rpc";
 
 let detected: Promise<TerminalProfile[]> | null = null;
 
 /** Found once per run (checking WSL distros takes a moment). */
 export const detectedProfiles = () => (detected ??= invoke<TerminalProfile[]>("term_profiles").catch(() => []));
-
-/** `\\wsl.localhost\Ubuntu\home\me\app` → `/home/me/app`. */
-const linuxPath = (repo: string) => repo.replace(/^\\\\wsl(?:\$|\.localhost)\\[^\\]+/i, "").replace(/\\/g, "/") || "/";
 
 /** cmd.exe can't start in a `\\wsl.localhost\…` folder (it falls back to
  *  C:\Windows with a warning), but its `pushd` can go there; PowerShell and

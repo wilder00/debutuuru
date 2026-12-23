@@ -125,6 +125,8 @@ export function FilesView({ repo, snapshot, rev, revOptions, onRev, openRequest 
           tree={tree}
           label={t("git.filesView.label")}
           bookmarks={bookmarks}
+          root={repo}
+          onDisk={rev === null}
           empty={t("git.filesView.noFiles")}
           trailing={(entry) => {
             const status = changes.files.get(entry.path);

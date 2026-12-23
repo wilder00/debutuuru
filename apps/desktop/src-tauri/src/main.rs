@@ -168,6 +168,25 @@ fn path_kind(path: String) -> Option<&'static str> {
     Some(if meta.is_dir() { "dir" } else { "file" })
 }
 
+/// Shows `path` (relative, `/`-separated) of a repo or folder selected in
+/// the system file manager: Explorer on Windows (WSL repos too, through
+/// their `\\wsl.localhost\…` path), the default file manager on Linux.
+#[tauri::command]
+async fn reveal_in_file_manager(repo: String, path: String) -> Result<(), RpcError> {
+    if path.split('/').any(|s| s == ".." || s == ".") {
+        return Err(RpcError::new(
+            ErrorCode::InvalidParams,
+            format!("invalid path: {path}"),
+        ));
+    }
+    let mut full = std::path::PathBuf::from(resolve(&repo).user_string());
+    full.extend(path.split('/').filter(|s| !s.is_empty()));
+    tauri::async_runtime::spawn_blocking(move || tauri_plugin_opener::reveal_item_in_dir(&full))
+        .await
+        .map_err(blocking_err)?
+        .map_err(|e| RpcError::new(ErrorCode::Failed, e.to_string()))
+}
+
 /// Home folder inside a WSL distro, for "Browse in WSL…" (user-initiated).
 #[tauri::command]
 async fn wsl_home(distro: String) -> Result<String, RpcError> {
@@ -289,6 +308,7 @@ fn main() {
             wsl_add_to_path,
             wsl_home,
             path_kind,
+            reveal_in_file_manager,
             term_profiles,
             get_settings,
             save_settings,

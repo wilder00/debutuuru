@@ -663,6 +663,13 @@
       "title": "즐겨찾기",
       "add": "즐겨찾기에 추가",
       "remove": "즐겨찾기에서 제거"
+    },
+    "menu": {
+      "revealExplorer": "파일 탐색기에서 보기",
+      "revealFiles": "파일 관리자에서 보기",
+      "copyPath": "경로 복사",
+      "copyRelative": "상대 경로 복사",
+      "revealFailed": "파일 관리자에서 보여 줄 수 없습니다: {{error}}"
     }
   }
 }

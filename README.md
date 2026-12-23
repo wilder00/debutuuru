@@ -35,7 +35,9 @@ runner, GitHub/GitLab integration, containers and more.
   edits against HEAD, or, when there are none, the last commit that changed
   the file against the one before. Mark files as **favorites** (the star on
   each file): they're listed above the tree, per repository or folder, and
-  kept between sessions.
+  kept between sessions. Right-click a file or folder to show it in File
+  Explorer (or the Linux file manager), or to copy its full or relative
+  path; for WSL repos the paths are Linux paths (`/home/me/app/src/main.rs`).
 - **Focus**: hide the left panel (Ctrl+B), the changes panel (Ctrl+Alt+B) or
   both, from the title bar or the palette.
 - **Open anything**: Open folder or file (Ctrl+O) with the system dialog,
