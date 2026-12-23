@@ -4,6 +4,19 @@ All notable changes are recorded here by release-plz from Conventional Commits.
 
 ## [Unreleased]
 
+## [0.4.0](https://github.com/wilder00/debutuuru/compare/v0.3.1...v0.4.0) - 2026-12-04
+
+### Added
+
+- run an HTML page's scripts when you allow it
+- show SVG drawings and images
+- show JSON formatted, with foldable blocks
+- open folders without Git and show HTML rendered
+
+### Fixed
+
+- reading a file's bytes refuses symlinks instead of following them
+
 ## [0.3.1](https://github.com/wilder00/debutuuru/compare/v0.3.0...v0.3.1) - 2026-11-23
 
 ### Fixed
